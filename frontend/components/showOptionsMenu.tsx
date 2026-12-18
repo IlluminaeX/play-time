@@ -1,0 +1,465 @@
+import { FileSelectionType, openFilePicker, toaster } from "../shim/decky-api";
+import { Menu, MenuGroup, MenuItem, showContextMenu } from "../shim/decky-ui";
+import { Backend } from "../app/backend";
+import { addGameChecksumByFile, addGameChecksumById } from "../app/games";
+import { $toggleUpdateInListeningComponents } from "../stores/ui";
+import { isNil } from "es-toolkit";
+import { useEffect, useState } from "react";
+import type { TrackingService } from "../app/tracking";
+import { TRACKING_STATUS_OPTIONS } from "../pages/tracking/constants";
+import type { TrackingStatus } from "../types/tracking";
+import { getStatusLabel } from "../pages/tracking/utils";
+import { AssociationService } from "../app/association";
+import type { GameAssociationInfo } from "../types/association";
+
+type ShowGameOptionsContextMenuProperties = {
+	gameName: string;
+	gameId: string;
+	hasChecksumEnabled: boolean;
+	trackingService: TrackingService;
+};
+
+type ChecksumOptionsMenuProperties = {
+	gameName: string;
+	gameId: string;
+	hasChecksumEnabled: boolean;
+};
+
+async function linkToAnotherGameWithChecksum(
+	childGameId: string,
+	parentGameId: string,
+) {
+	await Backend.linkGameToGameWithChecksum(childGameId, parentGameId).then(
+		() => {
+			$toggleUpdateInListeningComponents.set(
+				!$toggleUpdateInListeningComponents.get(),
+			);
+		},
+	);
+}
+
+function showLinkToAnotherGameWithChecksumContextMenu(
+	gameId: string,
+	gameName: string,
+	hasChecksum: boolean = false,
+	gamesWithChecksums: Array<FileChecksum>,
+) {
+	if (hasChecksum) {
+		toaster.toast({
+			title: "PlayTime",
+			body: "Can not link checksum for a game which already has checksum",
+		});
+
+		return;
+	}
+
+	const gamesWhichChecksums = [];
+
+	for (const gameWithChecksum of gamesWithChecksums) {
+		gamesWhichChecksums.push({
+			id: gameWithChecksum.game.id,
+			name: gameWithChecksum.game.name,
+		});
+	}
+
+	showContextMenu(
+		<Menu label={`${gameName} (ID: ${gameId})`}>
+			{gamesWhichChecksums.map((item) => {
+				if (gameId === item.id) {
+					return undefined;
+				}
+
+				return (
+					<MenuItem
+						key={item.id}
+						onClick={() => linkToAnotherGameWithChecksum(gameId, item.id)}
+					>
+						{item.name} (ID: {item.id})
+					</MenuItem>
+				);
+			})}
+		</Menu>,
+	);
+}
+
+function ChecksumOptionsMenu({
+	gameName,
+	gameId,
+	hasChecksumEnabled,
+}: ChecksumOptionsMenuProperties) {
+	const [isLoading, setIsLoading] = useState(true);
+	const [gamesWithChecksums, setGamesWithChecksum] = useState<
+		Array<FileChecksum>
+	>([]);
+	const [currentGameChecksum, setCurrentGameChecksum] =
+		useState<Nullable<FileChecksum>>(undefined);
+
+	useEffect(() => {
+		if (!hasChecksumEnabled) {
+			return;
+		}
+
+		Backend.getGamesChecksum().then((response) => {
+			const gameIdWithChecksum = response.find(
+				(item) => item?.game.id === gameId,
+			);
+
+			if (!isNil(gameIdWithChecksum)) {
+				setCurrentGameChecksum(gameIdWithChecksum);
+			}
+
+			setGamesWithChecksum(response);
+			setIsLoading(false);
+		});
+	}, [hasChecksumEnabled, gameId]);
+
+	if (!hasChecksumEnabled) {
+		return undefined;
+	}
+
+	// NOTE(ynhhoJ): Only non-steam games have 10 number length of `ID`
+	if (gameId.length < 10) {
+		return undefined;
+	}
+
+	if (isLoading) {
+		return <MenuItem disabled>Loading...</MenuItem>;
+	}
+
+	const hasChecksum = !isNil(currentGameChecksum);
+
+	return (
+		<MenuGroup label="Checksum">
+			<MenuItem
+				onClick={async () => {
+					const path = await Backend.getDeckyHome();
+
+					openFilePicker(
+						FileSelectionType.FILE,
+						path,
+						true,
+						true,
+						undefined,
+						undefined,
+						false,
+						false,
+					).then((val) => {
+						addGameChecksumByFile({ id: gameId, name: gameName }, val.path);
+					});
+				}}
+				disabled={hasChecksum}
+			>
+				Add game checksum by file
+			</MenuItem>
+
+			<MenuItem
+				onClick={() =>
+					showLinkToAnotherGameWithChecksumContextMenu(
+						gameId,
+						gameName,
+						hasChecksum,
+						gamesWithChecksums,
+					)
+				}
+				disabled={hasChecksum}
+			>
+				Link to another game with checksum
+			</MenuItem>
+
+			<MenuItem
+				onClick={() => addGameChecksumById(gameId)}
+				disabled={hasChecksum}
+			>
+				Add game checksum to DB
+			</MenuItem>
+
+			<MenuItem
+				tone="destructive"
+				disabled={!hasChecksum}
+				onClick={() => {
+					if (
+						isNil(currentGameChecksum) ||
+						isNil(currentGameChecksum?.checksum)
+					) {
+						return;
+					}
+
+					Backend.removeGameChecksum(
+						gameId,
+						currentGameChecksum?.checksum,
+					).then(() => {
+						$toggleUpdateInListeningComponents.set(
+							!$toggleUpdateInListeningComponents.get(),
+						);
+					});
+				}}
+			>
+				Remove game checksum
+			</MenuItem>
+		</MenuGroup>
+	);
+}
+
+async function changeTrackingStatus(
+	gameId: string,
+	status: TrackingStatus,
+	trackingService: TrackingService,
+) {
+	const success = await trackingService.setGameTrackingStatus(gameId, status);
+	if (success) {
+		toaster.toast({
+			title: "PlayTime",
+			body: `Tracking status updated to "${getStatusLabel(status)}"`,
+		});
+		$toggleUpdateInListeningComponents.set(
+			!$toggleUpdateInListeningComponents.get(),
+		);
+	} else {
+		toaster.toast({
+			title: "PlayTime",
+			body: "Failed to update tracking status",
+		});
+	}
+}
+
+function GameTrackingMenu({
+	gameId,
+	trackingService,
+}: {
+	gameId: string;
+	trackingService: TrackingService;
+}) {
+	const [isLoading, setIsLoading] = useState(true);
+	const [currentStatus, setCurrentStatus] = useState<TrackingStatus>("default");
+
+	useEffect(() => {
+		trackingService.getGameTrackingStatus(gameId).then((status) => {
+			setCurrentStatus(status);
+			setIsLoading(false);
+		});
+	}, [gameId]);
+
+	if (isLoading) {
+		return (
+			<MenuGroup label="Tracking Status">
+				<MenuItem disabled>Loading...</MenuItem>
+			</MenuGroup>
+		);
+	}
+
+	return (
+		<MenuGroup label="Tracking Status">
+			{TRACKING_STATUS_OPTIONS.map((option) => (
+				<MenuItem
+					key={option.data}
+					onClick={() =>
+						changeTrackingStatus(gameId, option.data, trackingService)
+					}
+					disabled={currentStatus === option.data}
+				>
+					<div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+						<div style={{ color: option.color }}>{option.icon}</div>
+						<div>
+							<div style={{ color: option.color, fontWeight: 500 }}>
+								{option.label}
+								{currentStatus === option.data && " (Current)"}
+							</div>
+
+							<div
+								style={{
+									fontSize: "11px",
+									color: "#8b929a",
+									marginTop: "2px",
+								}}
+							>
+								{option.description}
+							</div>
+						</div>
+					</div>
+				</MenuItem>
+			))}
+		</MenuGroup>
+	);
+}
+
+const associationService = new AssociationService();
+
+async function createAssociation(
+	parentGameId: string,
+	childGameId: string,
+	parentGameName: string,
+) {
+	const result = await associationService.createAssociation(
+		parentGameId,
+		childGameId,
+	);
+
+	if (result.success) {
+		toaster.toast({
+			title: "PlayTime",
+			body: `Game associated to "${parentGameName}"`,
+		});
+
+		$toggleUpdateInListeningComponents.set(
+			!$toggleUpdateInListeningComponents.get(),
+		);
+	} else {
+		toaster.toast({
+			title: "PlayTime",
+			body: result.error?.message ?? "Failed to create association",
+		});
+	}
+}
+
+async function removeAssociation(childGameId: string) {
+	const result = await associationService.removeAssociation(childGameId);
+
+	if (result.success) {
+		toaster.toast({
+			title: "PlayTime",
+			body: "Association removed",
+		});
+		$toggleUpdateInListeningComponents.set(
+			!$toggleUpdateInListeningComponents.get(),
+		);
+	} else {
+		toaster.toast({
+			title: "PlayTime",
+			body: result.error?.message ?? "Failed to remove association",
+		});
+	}
+}
+
+function showSelectParentGameMenu(
+	gameId: string,
+	gameName: string,
+	availableParents: Array<GameDictionary>,
+) {
+	showContextMenu(
+		<Menu label={`Associate "${gameName}" to:`}>
+			{availableParents.length === 0 ? (
+				<MenuItem disabled>No available games</MenuItem>
+			) : (
+				availableParents.map((item) => (
+					<MenuItem
+						key={item.game.id}
+						onClick={() =>
+							createAssociation(item.game.id, gameId, item.game.name)
+						}
+					>
+						{item.game.name} (ID: {item.game.id})
+					</MenuItem>
+				))
+			)}
+		</Menu>,
+	);
+}
+
+function GameAssociationMenu({
+	gameId,
+	gameName,
+}: {
+	gameId: string;
+	gameName: string;
+}) {
+	const [isLoading, setIsLoading] = useState(true);
+	const [associationInfo, setAssociationInfo] =
+		useState<GameAssociationInfo>(null);
+	const [availableParents, setAvailableParents] = useState<
+		Array<GameDictionary>
+	>([]);
+
+	useEffect(() => {
+		const loadData = async () => {
+			const [info, games] = await Promise.all([
+				associationService.getGameAssociation(gameId),
+				Backend.getGamesDictionary(),
+			]);
+
+			setAssociationInfo(info);
+
+			// Filter out the current game and games that are already children
+			const filteredGames = games
+				.filter((item) => item.game.id !== gameId)
+				.sort((a, b) => a.game.name.localeCompare(b.game.name));
+			setAvailableParents(filteredGames);
+			setIsLoading(false);
+		};
+
+		loadData();
+	}, [gameId]);
+
+	if (isLoading) {
+		return (
+			<MenuGroup label="Game Association">
+				<MenuItem disabled>Loading...</MenuItem>
+			</MenuGroup>
+		);
+	}
+
+	// If the game is already a child, show info and option to remove
+	if (associationInfo?.role === "child") {
+		return (
+			<MenuGroup label="Game Association">
+				<MenuItem disabled>
+					Associated to: {associationInfo.parentGameName}
+				</MenuItem>
+
+				<MenuItem tone="destructive" onClick={() => removeAssociation(gameId)}>
+					Remove association
+				</MenuItem>
+			</MenuGroup>
+		);
+	}
+
+	// If the game is a parent, show its children
+	if (associationInfo?.role === "parent") {
+		return (
+			<MenuGroup label="Game Association">
+				<MenuItem disabled>
+					Parent of {associationInfo.children.length} game(s)
+				</MenuItem>
+				{associationInfo.children.map((child) => (
+					<MenuItem key={child.gameId} disabled>
+						— {child.gameName}
+					</MenuItem>
+				))}
+			</MenuGroup>
+		);
+	}
+
+	// Game has no association, allow creating one
+	return (
+		<MenuGroup label="Game Association">
+			<MenuItem
+				onClick={() =>
+					showSelectParentGameMenu(gameId, gameName, availableParents)
+				}
+			>
+				Associate to parent...
+			</MenuItem>
+		</MenuGroup>
+	);
+}
+
+export function showGameOptionsContextMenu({
+	gameName,
+	gameId,
+	hasChecksumEnabled,
+	trackingService,
+}: ShowGameOptionsContextMenuProperties) {
+	return () => {
+		showContextMenu(
+			<Menu label={`${gameName} (ID: ${gameId})`}>
+				<ChecksumOptionsMenu
+					hasChecksumEnabled={hasChecksumEnabled}
+					gameId={gameId}
+					gameName={gameName}
+				/>
+				<GameTrackingMenu gameId={gameId} trackingService={trackingService} />
+				<GameAssociationMenu gameId={gameId} gameName={gameName} />
+				<MenuItem disabled>Soon™...</MenuItem>
+			</Menu>,
+		);
+	};
+}

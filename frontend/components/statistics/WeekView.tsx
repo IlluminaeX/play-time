@@ -1,0 +1,47 @@
+import type { FC } from "react";
+import { FocusableExt } from "../FocusableExt";
+import { HorizontalContainer } from "../HorizontalContainer";
+import { Timebar } from "../Timebar";
+import { parseLocalDate } from "../../utils/formatters";
+
+interface DayTime {
+	dayOfWeek: string;
+	time: number;
+	date: Date;
+}
+
+export const WeekView: FC<{ statistics: DailyStatistics[] }> = (props) => {
+	const dayTimes = props.statistics.map((it) => {
+		const date = parseLocalDate(it.date);
+		return {
+			dayOfWeek: date.toLocaleString(undefined, { weekday: "long" }),
+			time: it.total,
+			date: date,
+		} as DayTime;
+	});
+	const overall = dayTimes.map((it) => it.time).reduce((a, c) => a + c, 0);
+
+	return (
+		<FocusableExt>
+			<div className="playtime-chart">
+				<div className="playtime-chart">
+					{dayTimes.map((dayTime, index) => (
+						<HorizontalContainer key={`${dayTime.dayOfWeek}${index}`}>
+							<div
+								style={{
+									width: "48px",
+									flex: "0 0 auto",
+								}}
+							>
+								{dayTime.date.toLocaleDateString("en-US", { weekday: "short" })}
+							</div>
+							<div style={{ flex: "1 1 auto" }}>
+								<Timebar time={dayTime.time} allTime={overall} />
+							</div>
+						</HorizontalContainer>
+					))}
+				</div>
+			</div>
+		</FocusableExt>
+	);
+};

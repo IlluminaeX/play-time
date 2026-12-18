@@ -1,0 +1,23 @@
+import type { Mountable } from "./system";
+
+export type Events =
+	| { type: "GameWasRunningBefore"; createdAt: number; game: Game }
+	| { type: "GameStarted"; createdAt: number; game: Game }
+	| { type: "GameStopped"; createdAt: number; game: Game }
+	| { type: "Suspended"; createdAt: number; game: Game | null }
+	| { type: "ResumeFromSuspend"; createdAt: number; game: Game | null }
+	| { type: "Unmount"; createdAt: number; mounts: Mountable[] }
+	| { type: "Mount"; createdAt: number; mounts: Mountable[] }
+	| { type: "CommitInterval"; startedAt: number; endedAt: number; game: Game }
+	| { type: "NotifyToTakeBreak"; playTimeSeconds: number }
+	| { type: "NotifyAboutError"; message: string }
+	| {
+			type: "UserLoggedIn";
+			createdAt: number;
+			username: string;
+			steamId: string;
+	  }
+	| { type: "UserLoggedOut"; createdAt: number }
+	| { type: "UserInitialized"; createdAt: number; steamId: string }
+	| { type: "TimeManuallyAdjusted" }
+	| { type: "DailyGoalReached"; playTimeSeconds: number; goalMinutes: number };

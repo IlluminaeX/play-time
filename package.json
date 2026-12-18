@@ -1,0 +1,36 @@
+{
+  "scripts": {
+    "css": "node scripts/build-css.mjs",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "tsx --test tests/engine.test.mts",
+    "deploy": "node scripts/build.mjs --install"
+  },
+  "devDependencies": {
+    "@steambrew/starlight": "^1.1.3",
+    "@tailwindcss/cli": "^4.3.4",
+    "@types/node": "^26.6.6",
+    "@types/react": "19.1.1",
+    "@types/react-dom": "19.1.1",
+    "esbuild": "^0.28.2",
+    "luaparse": "^0.3.1",
+    "mobx": "^7.1.4",
+    "tailwindcss": "^4.3.4",
+    "ts-essentials": "^10.2.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@nanostores/react": "^2.0.1",
+    "@vibrant/color": "^4.0.4",
+    "chart.js": "^4.6.1",
+    "date-fns": "^4.4.0",
+    "es-toolkit": "^1.53.1",
+    "nanostores": "^1.5.5",
+    "node-vibrant": "^4.0.4",
+    "prop-types": "^15.8.1",
+    "react-icons": "^5.7.0"
+  },
+  "name": "playtime-millennium",
+  "version": "1.0.0"
+}
