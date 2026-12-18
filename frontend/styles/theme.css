@@ -1,0 +1,382 @@
+/* Shared look for every PlayTime page (the donut chart is the reference). Scoped to .pt-page. */
+.pt-page {
+	--pt-accent: #1a9fff;
+	--pt-accent-2: #5ad1ff;
+	--pt-card: rgba(8, 16, 26, 0.55);
+	--pt-card-hover: rgba(20, 36, 54, 0.7);
+	--pt-border: rgba(255, 255, 255, 0.08);
+	--pt-border-strong: rgba(255, 255, 255, 0.18);
+	--pt-muted: rgba(255, 255, 255, 0.55);
+	--pt-radius: 14px;
+}
+
+/* Section titles: small accent bar + caps */
+.pt-page __TITLE__,
+.pt-settings __TITLE__ {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.75);
+	padding: 14px 4px 10px;
+}
+.pt-page __TITLE__::before,
+.pt-settings __TITLE__::before {
+	content: "";
+	width: 4px;
+	height: 14px;
+	border-radius: 2px;
+	background: linear-gradient(180deg, var(--pt-accent-2), var(--pt-accent));
+}
+
+/* Field rows (label + value) become cards */
+.pt-page __FIELD__ {
+	background: var(--pt-card);
+	border: 1px solid var(--pt-border);
+	border-radius: 12px;
+	margin-bottom: 8px;
+	padding: 14px 18px;
+}
+
+/* Tab bar */
+.pt-tabs {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 16px 14px;
+}
+.pt-tab {
+	position: relative;
+	padding: 9px 20px;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	cursor: pointer;
+	color: rgba(255, 255, 255, 0.7);
+	font-size: 14px;
+	font-weight: 600;
+	font-family: inherit;
+	background: rgba(255, 255, 255, 0.06);
+	transition: background 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.pt-tab:hover {
+	background: rgba(255, 255, 255, 0.14);
+	color: #fff;
+}
+.pt-tab--active,
+.pt-tab--active:hover {
+	color: #fff;
+	background: linear-gradient(135deg, #1a9fff, #3a6df0);
+	box-shadow: 0 4px 16px rgba(26, 159, 255, 0.35);
+}
+
+/* Game rows */
+.pt-games {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 0 4px;
+}
+.pt-row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 12px 18px 12px 12px;
+	border: 1px solid var(--pt-border);
+	border-radius: var(--pt-radius);
+	background: var(--pt-card);
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.pt-row:hover,
+.pt-row.deck-focused {
+	background: var(--pt-card-hover);
+	border-color: var(--pt-border-strong);
+	transform: translateY(-1px);
+	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+.pt-row__rank {
+	position: absolute;
+	top: 10px;
+	right: 16px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	color: rgba(255, 255, 255, 0.3);
+}
+.pt-row:nth-child(1) .pt-row__rank { color: #ffd54a; }
+.pt-row:nth-child(2) .pt-row__rank { color: #cfd8e3; }
+.pt-row:nth-child(3) .pt-row__rank { color: #e6975a; }
+.pt-row__body {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+}
+.pt-row__title {
+	font-size: 16px;
+	font-weight: 600;
+	color: #fff;
+	padding-right: 36px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.pt-row__meta {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+	font-size: 12px;
+	color: var(--pt-muted);
+}
+.pt-row__time {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--pt-accent-2);
+	font-variant-numeric: tabular-nums;
+}
+.pt-bar {
+	height: 8px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.08);
+	overflow: hidden;
+}
+.pt-bar__fill {
+	height: 100%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #1a9fff, #5ad1ff);
+	box-shadow: 0 0 12px rgba(26, 159, 255, 0.5);
+	transition: width 0.4s ease;
+}
+
+/* Page header (game page) */
+.pt-hero {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	margin: 0 0 18px;
+	padding: 16px 20px;
+	border-radius: 16px;
+	border: 1px solid var(--pt-border);
+	background: linear-gradient(120deg, rgba(26, 159, 255, 0.22), rgba(8, 16, 26, 0.6) 60%);
+}
+.pt-hero__cover {
+	flex: 0 0 auto;
+	width: 54px;
+	height: 80px;
+	border-radius: 8px;
+	background-size: cover;
+	background-position: center;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.pt-hero__name { font-size: 22px; font-weight: 700; color: #fff; }
+.pt-hero__sub { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pt-muted); }
+.pt-hero__time {
+	margin-left: auto;
+	font-size: 26px;
+	font-weight: 800;
+	color: var(--pt-accent-2);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+/* Stat tiles */
+.pt-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 10px;
+	margin: 6px 0 12px;
+}
+.pt-stat {
+	padding: 16px 18px;
+	border-radius: var(--pt-radius);
+	border: 1px solid var(--pt-border);
+	background: var(--pt-card);
+}
+.pt-stat__label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pt-muted); }
+.pt-stat__value { margin-top: 6px; font-size: 24px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+
+/* Generic card + pager */
+.pt-card {
+	padding: 16px 18px;
+	border-radius: var(--pt-radius);
+	border: 1px solid var(--pt-border);
+	background: var(--pt-card);
+	margin-bottom: 10px;
+}
+.pt-pager {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 18px;
+	margin: 4px 0 14px;
+}
+.pt-pager__title { min-width: 160px; text-align: center; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; }
+.pt-pager__btn {
+	width: 38px;
+	height: 38px;
+	border: 1px solid var(--pt-border);
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.08);
+	color: #fff;
+	font-size: 16px;
+	cursor: pointer;
+	transition: background 0.15s, transform 0.15s;
+}
+.pt-pager__btn:hover:not(:disabled) { background: var(--pt-accent); transform: scale(1.08); }
+.pt-pager__btn:disabled { opacity: 0.3; cursor: default; }
+
+/* Session list on the game page */
+.pt-day {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 22px 0 8px;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	color: var(--pt-accent-2);
+}
+.pt-day::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--pt-border-strong), transparent); }
+.pt-session {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px 16px;
+	margin-bottom: 6px;
+	border-radius: 10px;
+	border: 1px solid var(--pt-border);
+	border-left: 3px solid var(--pt-accent);
+	background: var(--pt-card);
+	font-variant-numeric: tabular-nums;
+}
+.pt-session__dur { color: var(--pt-muted); font-size: 13px; }
+
+/* Empty states */
+.pt-empty {
+	margin: 24px 4px;
+	padding: 34px 20px;
+	text-align: center;
+	border-radius: var(--pt-radius);
+	border: 1px dashed var(--pt-border-strong);
+	background: rgba(255, 255, 255, 0.03);
+	color: var(--pt-muted);
+}
+.pt-empty strong { display: block; margin-bottom: 6px; font-size: 16px; color: #fff; }
+
+/* Controls */
+.pt-page { overflow-x: hidden; }
+.pt-page [style*="overflow: scroll"] { overflow-x: hidden !important; padding: 0 12px 12px; }
+.pt-page .DialogButton {
+	border-radius: 10px;
+	border: 1px solid var(--pt-border);
+	background: rgba(255, 255, 255, 0.08);
+	color: #fff;
+	font-weight: 600;
+	transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.pt-page .DialogButton:hover:not(:disabled),
+.pt-page .DialogButton.gpfocus {
+	background: linear-gradient(135deg, #1a9fff, #3a6df0);
+	box-shadow: 0 4px 16px rgba(26, 159, 255, 0.35);
+}
+.pt-page .DialogInput,
+.pt-page .DialogDropDown {
+	border-radius: 10px;
+	border: 1px solid var(--pt-border);
+	background: rgba(0, 0, 0, 0.35);
+	transition: border-color 0.15s;
+}
+.pt-page .DialogInput:focus-within,
+.pt-page .DialogDropDown:focus-within,
+.pt-page .DialogDropDown:hover { border-color: var(--pt-accent); }
+.pt-page [style*="border-radius: 4px"],
+.pt-page [style*="border-radius: 3px"] { border-radius: 12px !important; }
+.pt-page [style*="grid-template-columns"] > div[style*="font-weight: 600"] { color: var(--pt-muted) !important; font-size: 11px !important; letter-spacing: 0.12em !important; }
+
+.pt-page .DialogButton { box-sizing: border-box; max-width: 100%; }
+.pt-page .DialogButton:disabled { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.4); box-shadow: none; }
+
+.pt-pager__title { color: #fff; }
+
+.pt-session { color: #fff; }
+.pt-session span { color: inherit; }
+.pt-session .pt-session__dur { color: var(--pt-muted); }
+
+/* Cards: one flat hairline border and a soft shadow, no inner highlight (it made the corners look cut) */
+.pt-hero,
+.pt-stat,
+.pt-row,
+.pt-card,
+.pt-session {
+	border-color: rgba(255, 255, 255, 0.14);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+.pt-hero { background: linear-gradient(135deg, rgba(26, 159, 255, 0.26), rgba(8, 16, 26, 0.78) 55%); }
+.pt-row:hover, .pt-row.deck-focused { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); }
+
+/* The gradient used to run under the border, so the outline looked brighter wherever the blue was.
+   Keep the fill inside the border so the outline is the same all the way round. */
+.pt-hero,
+.pt-stat,
+.pt-row,
+.pt-card,
+.pt-session,
+.pt-empty {
+	background-clip: padding-box;
+	border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.pt-session { border-left: 3px solid var(--pt-accent); }
+
+/* Day timeline on the game page */
+.pt-daycard {
+	margin: 0 0 12px;
+	padding: 14px 18px 14px;
+	border-radius: var(--pt-radius);
+	background: var(--pt-card);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+.pt-daycard__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.pt-day__title { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: var(--pt-accent-2); }
+.pt-daycard__total { font-size: 15px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.pt-daycard__count { font-size: 12px; font-weight: 500; color: var(--pt-muted); }
+.pt-timeline {
+	position: relative;
+	height: 28px;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.06);
+	overflow: hidden;
+}
+.pt-timeline__tick { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.1); }
+.pt-timeline__block {
+	position: absolute;
+	top: 4px;
+	bottom: 4px;
+	border-radius: 4px;
+	background: #1a9fff;
+	/* a dark hairline keeps neighbouring sessions apart instead of melting into one blob */
+	box-shadow: 0 0 0 1px rgba(8, 16, 26, 0.9);
+	cursor: default;
+	transition: background 0.12s;
+}
+.pt-timeline__block:hover { background: #5ad1ff; }
+.pt-timeline__axis { position: relative; height: 16px; margin: 5px 0 0; font-size: 10px; letter-spacing: 0.08em; color: var(--pt-muted); }
+.pt-timeline__axis span { position: absolute; top: 0; white-space: nowrap; }
+.pt-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 6px; }
+.pt-chip {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.05);
+	font-size: 13px;
+	color: #fff;
+	font-variant-numeric: tabular-nums;
+}
+.pt-chip__dur { color: var(--pt-muted); white-space: nowrap; }

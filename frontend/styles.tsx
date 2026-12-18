@@ -1,8 +1,6 @@
 import type { CSSProperties } from "react";
 
 export const BLUE_COLOR = "#1A9FFF";
-const DARK_GREY = "#4c4c4c";
-const DEFAULT_BORDER_RADIUS = "5px";
 
 export const pager_container: CSSProperties = {
 	display: "flex",
@@ -25,19 +23,22 @@ export const hide_text_on_overflow: CSSProperties = {
 export const TimeBarCSS = {
 	time_bar__outline: {
 		width: "100%",
-		height: "10px",
-		backgroundColor: DARK_GREY,
-		borderRadius: DEFAULT_BORDER_RADIUS,
+		height: "8px",
+		backgroundColor: "rgba(255, 255, 255, 0.08)",
+		borderRadius: "999px",
+		overflow: "hidden",
 	} as CSSProperties,
 
 	time_bar__fill: {
-		height: "10px",
-		backgroundColor: BLUE_COLOR,
-		borderRadius: DEFAULT_BORDER_RADIUS,
+		height: "8px",
+		background: "linear-gradient(90deg, #1a9fff, #5ad1ff)",
+		borderRadius: "999px",
 	} as CSSProperties,
 
 	time_bar__time_text: {
-		fontSize: "10px",
+		fontSize: "13px",
+		fontWeight: 700,
+		color: "#5ad1ff",
 	} as CSSProperties,
 };
 

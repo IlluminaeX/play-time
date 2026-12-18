@@ -33,29 +33,18 @@ export const SimpleTabs = ({
 	return (
 		<div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
 			<Focusable
-				style={{ display: "flex", gap: "8px", padding: "2px 16px 12px" }}
+				className="pt-tabs"
 				flow-children="row"
 			>
 				{tabs.map((tab) => (
 					<button
-							key={tab.id}
-							type="button"
-							onClick={() => onShowTab(tab.id)}
-							style={{
-								padding: "8px 20px",
-								border: "none",
-								borderRadius: "8px",
-								cursor: "pointer",
-								color: "#fff",
-								fontSize: "14px",
-								background:
-									tab.id === active.id && contentOverride === undefined
-										? "rgba(26, 159, 255, 0.55)"
-										: "rgba(255, 255, 255, 0.12)",
-							}}
-						>
-							{tab.title}
-						</button>
+						key={tab.id}
+						type="button"
+						className={`pt-tab${tab.id === active.id && contentOverride === undefined ? " pt-tab--active" : ""}`}
+						onClick={() => onShowTab(tab.id)}
+					>
+						{tab.title}
+					</button>
 				))}
 				{trailing}
 			</Focusable>

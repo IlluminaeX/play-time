@@ -1,37 +1,32 @@
 import { useLocator } from "../locator";
 import { humanReadableTime } from "../utils/formatters";
 import { memo } from "react";
-import { TimeBarCSS } from "../styles";
-import { VerticalContainer } from "./VerticalContainer";
 
 interface TimebarProps {
 	time: number;
 	allTime: number;
+	/** Scale the bar against the biggest game instead of the total, so the top game fills it. */
+	max?: number;
 }
 
-export const Timebar = memo<TimebarProps>(function Timebar({ time, allTime }) {
+export const Timebar = memo<TimebarProps>(function Timebar({ time, allTime, max }) {
 	const { currentSettings: settings } = useLocator();
-
-	const barWidth = allTime !== 0 ? `${(time / allTime) * 100}%` : "0%";
+	const base = max ?? allTime;
+	const barWidth = base !== 0 ? `${Math.max((time / base) * 100, time > 0 ? 1.5 : 0)}%` : "0%";
 
 	return (
-		<VerticalContainer>
-			<div style={TimeBarCSS.time_bar__outline}>
-				<div
-					style={{
-						...TimeBarCSS.time_bar__fill,
-						width: barWidth,
-					}}
-				/>
+		<>
+			<div className="pt-bar">
+				<div className="pt-bar__fill" style={{ width: barWidth }} />
 			</div>
-			<div style={TimeBarCSS.time_bar__time_text}>
+			<span className="pt-row__time">
 				{humanReadableTime(
 					settings.displayTime.showTimeInHours,
 					time,
 					true,
 					settings.displayTime.showSeconds,
 				)}
-			</div>
-		</VerticalContainer>
+			</span>
+		</>
 	);
 });

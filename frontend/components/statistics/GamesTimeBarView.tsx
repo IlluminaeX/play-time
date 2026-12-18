@@ -7,6 +7,7 @@ import { hide_text_on_overflow } from "../../styles";
 import { FocusableExt } from "../FocusableExt";
 import { GameCard, GameCoverStyle } from "../GameCard";
 import { Timebar } from "../Timebar";
+import { humanReadableTime } from "../../utils/formatters";
 import { VerticalContainer } from "../VerticalContainer";
 
 type GamesTimeBarViewProperties = {
@@ -58,10 +59,10 @@ function GamesTimeBarViewWithCovers({
 	onMenuPress,
 }: GamesTimeBarViewCoversProperties) {
 	const { currentSettings: settings } = useLocator();
-	const allTime = data.reduce((acc, it) => acc + it.totalTime, 0);
+	const maxTime = Math.max(1, ...data.map((it) => it.totalTime));
 
 	return (
-		<div className="games-by-week">
+		<div className="games-by-week pt-games">
 			<GameCoverStyle />
 
 			{data.map((it, index) => {
@@ -91,61 +92,38 @@ function GamesTimeBarViewWithCovers({
 							)
 						}
 					>
-						<VerticalContainer>
-							<div
-								className="game-card"
-								style={{
-									display: "flex",
-									alignItems: "center",
-									borderTop: "1px solid rgba(255, 255, 255, .1)",
-									borderBottom: "1px solid rgba(255, 255, 255, .1)",
-									padding: "0.5rem 0",
-								}}
-							>
-								<GameCard
-									gameId={it.game.id}
-									coverScale={settings.coverScale}
-								/>
+						<div className="pt-row game-card">
+							<GameCard gameId={it.game.id} coverScale={settings.coverScale} />
 
-								<div
-									style={{
-										width: "100%",
-										display: "flex",
-										flexDirection: "column",
-										justifyContent: "center",
-										padding: "0 1rem",
-									}}
-								>
+							<div className="pt-row__body">
+								<div className="pt-row__title">{it.game.name}</div>
+
+								<div className="pt-bar">
 									<div
-										style={{ display: "flex", justifyContent: "space-between" }}
-									>
-										<div style={hide_text_on_overflow}>{it.game.name}</div>
+										className="pt-bar__fill"
+										style={{ width: `${Math.max((it.totalTime / maxTime) * 100, it.totalTime > 0 ? 1.5 : 0)}%` }}
+									/>
+								</div>
 
-										<span style={{ color: "rgba(255, 255, 255, 0.1)" }}>
-											#{index + 1}
-										</span>
-									</div>
-
-									<Timebar time={it.totalTime} allTime={allTime} />
-
-									<div
-										style={{
-											display: "flex",
-											justifyContent: "space-between",
-											color: "rgba(255, 255, 255, 0.5)",
-											fontSize: "12px",
-										}}
-									>
-										<span>
-											{lastPlayedDate
-												? `Last played ${lastPlayedDate} ago`
-												: "Not played yet"}
-										</span>
-
-									</div>
+								<div className="pt-row__meta">
+									<span>
+										{lastPlayedDate
+											? `Last played ${lastPlayedDate} ago`
+											: "Not played yet"}
+									</span>
+									<span className="pt-row__time">
+										{humanReadableTime(
+											settings.displayTime.showTimeInHours,
+											it.totalTime,
+											true,
+											settings.displayTime.showSeconds,
+										)}
+									</span>
 								</div>
 							</div>
-						</VerticalContainer>
+
+							<span className="pt-row__rank">#{index + 1}</span>
+						</div>
 					</FocusableExt>
 				);
 			})}

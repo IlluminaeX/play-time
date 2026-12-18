@@ -1,7 +1,6 @@
-import { PanelSection, PanelSectionRow } from "../shim/decky-ui";
+import { PanelSection } from "../shim/decky-ui";
 import { withNonSteamGames } from "../app/nonSteamGames";
 import { sortPlayedTime } from "../app/sortPlayTime";
-import { SortBy, getSelectedSortOptionByKey } from "../app/sortPlayTime";
 import { showGameOptionsContextMenu } from "../components/showOptionsMenu";
 import { showSortTitlesContextMenu } from "../components/showSortTitlesContextMenu";
 import logger from "../utils/logger";
@@ -37,11 +36,6 @@ export const ReportOverall = ({ filter }: { filter?: string }) => {
 		$toggleUpdateInListeningComponents,
 	);
 
-	const selectedSortOptionByKey =
-		getSelectedSortOptionByKey(currentSettings.selectedSortByOption) ||
-		"MOST_PLAYED";
-	const sortOptionName = SortBy[selectedSortOptionByKey].name;
-	const sectionTitle = `Sort ${sortOptionName}`;
 
 	useEffect(() => {
 		setLoading(true);
@@ -65,7 +59,7 @@ export const ReportOverall = ({ filter }: { filter?: string }) => {
 	);
 
 	if (isLoading) {
-		return <div>Loading...</div>;
+		return <div className="pt-empty">Loading…</div>;
 	}
 
 	if (!data) {
@@ -74,24 +68,19 @@ export const ReportOverall = ({ filter }: { filter?: string }) => {
 
 	if (data.length === 0 && filter) {
 		return (
-			<PanelSection title="Search">
-				<div style={{ padding: "8px 0", opacity: 0.6 }}>
-					No games match "{filter}".
-				</div>
-			</PanelSection>
+			<div className="pt-empty">
+				<strong>No results</strong>
+				No games match "{filter}".
+			</div>
 		);
 	}
 
 	if (data.length === 0) {
 		return (
-			<PanelSection title="No playtime yet">
-				<PanelSectionRow>
-					<div style={{ padding: "8px 0", opacity: 0.6 }}>
-						Nothing here yet. Your Steam playtime is added automatically, and new play is
-						tracked from now on.
-					</div>
-				</PanelSectionRow>
-			</PanelSection>
+			<div className="pt-empty">
+				<strong>No playtime yet</strong>
+				Nothing here yet. Your Steam playtime is added automatically, and new play is tracked from now on.
+			</div>
 		);
 	}
 
@@ -118,7 +107,7 @@ export const ReportOverall = ({ filter }: { filter?: string }) => {
 
 	return (
 		<div>
-			<PanelSection title={sectionTitle}>
+			<PanelSection>
 				<GamesTimeBarView
 					data={sortedData}
 					showCovers={true}

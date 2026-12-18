@@ -3,6 +3,20 @@ import { DEFAULTS, type PlayTimeSettings } from "./app/settings";
 import type { Locator, LocatorDependencies } from "./app/system";
 import type { JSX } from "react";
 import { playTimeCss } from "./styles/css";
+import { findClass } from "./shim/decky-ui";
+
+/** Steam's own class names are hashed and change between updates, so look them up at runtime. */
+function themedCss() {
+	const sel = (name: string) => {
+		const found = findClass(name);
+
+		return found ? `.${found}` : ".pt-no-such-class";
+	};
+
+	return playTimeCss
+		.split("__TITLE__").join(sel("PanelSectionTitle"))
+		.split("__FIELD__").join(sel("Field"));
+}
 
 const LocatorContext = createContext<Locator | null>(null);
 
@@ -52,7 +66,7 @@ export const LocatorProvider: React.FC<
 	return (
 		<LocatorContext.Provider value={locator}>
 			{/* Rendered with the page so the styles land in whichever Steam window shows it. */}
-			<style id="playTimeStyle">{playTimeCss}</style>
+			<style id="playTimeStyle">{themedCss()}</style>
 			{children}
 		</LocatorContext.Provider>
 	);

@@ -1,4 +1,3 @@
-import { Field, PanelSection, PanelSectionRow } from "../../shim/decky-ui";
 import { useLocator } from "../../locator";
 import { humanReadableTime } from "../../utils/formatters";
 import { isBefore, isSameDay, startOfDay } from "date-fns";
@@ -21,30 +20,28 @@ export const AverageAndOverall: FC<{ statistics: DailyStatistics[] }> = (
 	const average = overall / daysPassed;
 
 	return (
-		<FocusableExt style={{ marginTop: "16px" }}>
-			<PanelSection title="Average and overall">
-				<PanelSectionRow>
-					<Field label="Daily average" bottomSeparator="none">
-						{humanReadableTime(
+		<FocusableExt>
+			<div className="pt-stats">
+				<div className="pt-stat">
+					<div className="pt-stat__label">Daily average</div>
+					<div className="pt-stat__value">{humanReadableTime(
 							settings.displayTime.showTimeInHours,
 							average,
 							true,
 							settings.displayTime.showSeconds,
-						)}
-					</Field>
-				</PanelSectionRow>
+						)}</div>
+				</div>
 
-				<PanelSectionRow>
-					<Field label="Overall" bottomSeparator="none">
-						{humanReadableTime(
+				<div className="pt-stat">
+					<div className="pt-stat__label">Overall</div>
+					<div className="pt-stat__value">{humanReadableTime(
 							settings.displayTime.showTimeInHours,
 							overall,
 							true,
 							settings.displayTime.showSeconds,
-						)}
-					</Field>
-				</PanelSectionRow>
-			</PanelSection>
+						)}</div>
+				</div>
+			</div>
 		</FocusableExt>
 	);
 };

@@ -1,6 +1,5 @@
 import { PanelSection } from "../shim/decky-ui";
 import { sortPlayedTime } from "../app/sortPlayTime";
-import { SortBy, getSelectedSortOptionByKey } from "../app/sortPlayTime";
 import { showGameOptionsContextMenu } from "../components/showOptionsMenu";
 import { showSortTitlesContextMenu } from "../components/showSortTitlesContextMenu";
 import { formatWeekInterval } from "../utils/formatters";
@@ -46,11 +45,6 @@ export const ReportWeekly = ({ isFromQAM = false }: ReportWeeklyProperties) => {
 	const prevWeekStartsOnRef = useRef(currentSettings.weekStartsOn);
 	const sortType = currentSettings.selectedSortByOption || "mostPlayed";
 
-	const selectedSortOptionByKey =
-		getSelectedSortOptionByKey(currentSettings.selectedSortByOption) ||
-		"MOST_PLAYED";
-	const sortOptionName = SortBy[selectedSortOptionByKey].name;
-	const sectionTitle = isFromQAM ? "By Game" : `Sort ${sortOptionName}`;
 
 	const { interval } = currentPage.current();
 	const { start, end } = interval;
@@ -183,7 +177,7 @@ export const ReportWeekly = ({ isFromQAM = false }: ReportWeeklyProperties) => {
 					</PanelSection>
 
 					{isAnyGames && (
-						<PanelSection title={sectionTitle}>
+						<PanelSection title={isFromQAM ? "By Game" : undefined}>
 							<GamesTimeBarView
 								data={sortedData}
 								showCovers={!isFromQAM}

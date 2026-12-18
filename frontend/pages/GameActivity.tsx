@@ -1,7 +1,6 @@
-import { PanelSection, PanelSectionRow } from "../shim/decky-ui";
+import { PanelSection, PanelSectionRow, Router } from "../shim/decky-ui";
 import { FocusableExt } from "../components/FocusableExt";
 import { getGameCoverImage } from "../components/GameCard";
-import { VerticalContainer } from "../components/VerticalContainer";
 import { YearView } from "../components/statistics/YearView";
 import { YearlyAverageAndOverall } from "../components/statistics/YearlyAverageAndOverall";
 import { isNil } from "es-toolkit";
@@ -66,90 +65,140 @@ function Header({ gameId }: HeaderProperties) {
 	}, [gameId]);
 
 	return (
-		<header
-			style={{
-				display: "flex",
-				justifyContent: "space-between",
-				alignItems: "center",
-				borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
-				marginBottom: "16px",
-				paddingBottom: "8px",
-			}}
-		>
-			<div style={{ display: "flex", alignItems: "center" }}>
-				<div
-					style={{
-						backgroundImage: getGameCoverImage(gameId),
-						width: "25px",
-						height: "25px",
-						backgroundSize: "cover",
-						backgroundPosition: "center",
-					}}
-				/>
+		<header className="pt-hero">
+			<div
+				className="pt-hero__cover"
+				style={{ backgroundImage: getGameCoverImage(gameId) }}
+			/>
 
+			<div>
+				<div className="pt-hero__sub">Game report</div>
 				<FocusableExt>
-					<span style={{ marginLeft: "8px", fontWeight: "bold" }}>
-						{gameName}
-					</span>
+					<div className="pt-hero__name">{gameName}</div>
 				</FocusableExt>
 			</div>
 
-			<span>{playedTime}</span>
+			<div className="pt-hero__time">
+				<div className="pt-hero__sub">Total playtime</div>
+				{playedTime}
+			</div>
 		</header>
 	);
 }
 
-function SessionsList({
+/** One day: a 24h strip with a block per session, and the sessions as compact chips below it. */
+function DayTimeline({
+	title,
 	sessions,
-	sessionDateKey,
-	showTimeInHours = true,
-	showSeconds = true,
+	showTimeInHours,
+	showSeconds,
 }: {
+	title: string;
 	sessions: Array<SessionInformation>;
-	sessionDateKey: string;
 	showTimeInHours: boolean;
 	showSeconds: boolean;
 }) {
-	return sessions.map((session) => {
-		const { duration, date, migrated } = session;
-		const isMigrated = !isNil(migrated) && migrated.length !== 0;
-		const startSessionTime = new Date(date);
-		const startSessionTimeFormatted = format(startSessionTime, "HH:mm:ss");
-		const endSessionTime = new Date(new Date(date).getTime() + duration * 1000);
-		const endSessionTimeFormatted = format(endSessionTime, "HH:mm:ss");
+	const total = sessions.reduce((sum, session) => sum + session.duration, 0);
 
-		const readableDuration = humanReadableTime(
-			showTimeInHours,
-			duration,
-			false,
-			showSeconds,
-		);
+	const items = sessions.map((session) => {
+		const start = new Date(session.date);
+		const end = new Date(start.getTime() + session.duration * 1000);
 
-		return (
-			<FocusableExt key={`${sessionDateKey}_${duration}_${date}`}>
-				<div
-					style={{
-						display: "flex",
-						flexDirection: "column",
-						margin: "4px 0",
-						paddingLeft: "8px",
-					}}
-				>
-					<div>
-						<span>
-							{`${startSessionTimeFormatted} - ${endSessionTimeFormatted}`}
+		return {
+			session,
+			start,
+			end,
+			label: `${format(start, "h:mm a")} - ${format(end, "h:mm a")}`,
+			duration: humanReadableTime(showTimeInHours, session.duration, false, showSeconds),
+		};
+	});
+
+	// Zoom the strip to the part of the day that was played, snapped to round clock times
+	// (:00, :15, :30...) so the axis reads naturally and sessions never pile up.
+	const startMs = Math.min(...items.map((item) => item.start.getTime()));
+	const endMs = Math.max(...items.map((item) => item.end.getTime()));
+	const MINUTE = 60 * 1000;
+	const wanted = Math.max((endMs - startMs) * 1.12, 20 * MINUTE);
+	const step =
+		[5, 10, 15, 30, 60, 120, 180, 360].map((minutes) => minutes * MINUTE).find((candidate) => wanted / candidate <= 6) ??
+		360 * MINUTE;
+	// Round in local time, a step can be bigger than the timezone offset's granularity.
+	const offset = new Date(startMs).getTimezoneOffset() * MINUTE;
+	const from = Math.floor((startMs - offset - (wanted - (endMs - startMs)) / 2) / step) * step + offset;
+	const to = Math.max(Math.ceil((endMs - offset + (wanted - (endMs - startMs)) / 2) / step) * step + offset, from + step);
+	const span = to - from;
+		const minWidth = 1.2;
+	const GAP = 0.5;
+
+	const percent = (ms: number) => ((ms - from) / span) * 100;
+	const blocks: Array<{ key: string; left: number; width: number; title: string }> = [];
+
+	for (const item of [...items].sort((x, y) => x.start.getTime() - y.start.getTime())) {
+		const left = percent(item.start.getTime());
+		const width = Math.max(percent(item.end.getTime()) - left, minWidth);
+		const title = `${item.label} (${item.duration})`;
+		const previous = blocks[blocks.length - 1];
+
+		// Sessions that would touch or overlap are drawn as one block, listed together on hover.
+		if (previous && left - (previous.left + previous.width) < GAP) {
+			const right = Math.max(previous.left + previous.width, left + width);
+
+			previous.width = right - previous.left;
+			previous.title += `\n${title}`;
+		} else {
+			blocks.push({ key: `${item.session.date}_${item.session.duration}`, left, width, title });
+		}
+	}
+
+	const axis: Array<{ left: number; text: string }> = [];
+
+	for (let time = from; time <= to; time += step) {
+		axis.push({ left: percent(time), text: format(new Date(time), "h:mm a") });
+	}
+
+	return (
+		<FocusableExt>
+			<div className="pt-daycard">
+				<div className="pt-daycard__head">
+					<span className="pt-day__title">{title}</span>
+					<span className="pt-daycard__total">
+						{humanReadableTime(showTimeInHours, total, true, showSeconds)}
+						<span className="pt-daycard__count">
+							{` · ${sessions.length} ${sessions.length === 1 ? "session" : "sessions"}`}
 						</span>
-
-						{isMigrated && <span> — {migrated}</span>}
-					</div>
-
-					<span style={{ color: "rgba(255, 255, 255, 0.5)" }}>
-						{readableDuration}
 					</span>
 				</div>
-			</FocusableExt>
-		);
-	});
+
+				<div className="pt-timeline">
+					{axis.slice(1, -1).map((mark) => (
+						<span key={mark.left} className="pt-timeline__tick" style={{ left: `${mark.left}%` }} />
+					))}
+					{blocks.map((block) => (
+						<span
+							key={block.key}
+							className="pt-timeline__block"
+							style={{ left: `${block.left}%`, width: `${block.width}%` }}
+							title={block.title}
+						/>
+					))}
+				</div>
+
+				<div className="pt-timeline__axis">
+					{axis.map((mark, index) => (
+						<span
+							key={mark.left}
+							style={{
+								left: `${mark.left}%`,
+								transform: index === 0 ? "none" : index === axis.length - 1 ? "translateX(-100%)" : "translateX(-50%)",
+							}}
+						>
+							{mark.text}
+						</span>
+					))}
+				</div>
+			</div>
+		</FocusableExt>
+	);
 }
 
 function Sessions({
@@ -161,41 +210,13 @@ function Sessions({
 		const [month, day] = sessionDateKey.split("-");
 
 		return (
-			<VerticalContainer key={sessionDateKey}>
-				<div
-					style={{
-						color: "rgb(0, 138, 218)",
-						fontSize: "18px",
-						marginTop: "18px",
-					}}
-				>
-					<div
-						style={{
-							textWrap: "nowrap",
-							display: "flex",
-							alignItems: "center",
-						}}
-					>
-						<span style={{ paddingRight: "16px" }}>
-							{`${month.toUpperCase()} ${day}`}
-						</span>
-
-						<div
-							style={{
-								borderTop: "1px solid rgba(255, 255, 255, 0.1)",
-								width: "100%",
-							}}
-						/>
-					</div>
-				</div>
-
-				<SessionsList
-					sessions={sessionsList[sessionDateKey]}
-					sessionDateKey={sessionDateKey}
-					showTimeInHours={showTimeInHours}
-					showSeconds={showSeconds}
-				/>
-			</VerticalContainer>
+			<DayTimeline
+				key={sessionDateKey}
+				title={`${month.toUpperCase()} ${day}`}
+				sessions={sessionsList[sessionDateKey]}
+				showTimeInHours={showTimeInHours}
+				showSeconds={showSeconds}
+			/>
 		);
 	});
 }
@@ -296,9 +317,12 @@ export function GameActivity({ gameId }: GameActivityProperties) {
 			style={{
 				paddingLeft: "2.8vw",
 				paddingRight: "2.8vw",
-				overflow: "auto",
-				margin: "40px 0",
 				position: "relative",
+				// The desktop popout already scrolls its content, a second scroller here makes the
+				// end of the list feel like a separate section. Only Big Picture needs its own.
+				...(Router.WindowStore?.GamepadUIMainWindowInstance
+					? { overflow: "auto", margin: "40px 0" }
+					: { height: "auto", margin: "16px 0 32px" }),
 			}}
 		>
 			<Header gameId={gameId} />

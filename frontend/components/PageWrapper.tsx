@@ -12,6 +12,7 @@ export const PageWrapper: React.FC<PageWrapperProperties> = ({
 }) => {
 	return (
 		<div
+			className="pt-page"
 			style={{
 				// Big Picture draws its own header over the page, the desktop popout does not.
 				marginTop: Router.WindowStore?.GamepadUIMainWindowInstance ? "40px" : "0px",

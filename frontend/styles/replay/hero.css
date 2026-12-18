@@ -33,26 +33,38 @@
 }
 
 .replay-stat-card {
-	background: var(--replay-bg-card);
-	border-radius: 6px;
-	padding: 12px 8px;
+	background: linear-gradient(160deg, rgba(93, 173, 226, 0.16), rgba(255, 255, 255, 0.04) 70%);
+	border: 1px solid rgba(255, 255, 255, 0.09);
+	border-radius: 14px;
+	padding: 18px 10px 16px;
 	text-align: center;
+	transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.replay-stat-card:hover {
+	transform: translateY(-2px);
+	border-color: rgba(93, 173, 226, 0.5);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
 .replay-stat-icon {
-	font-size: 24px;
+	font-size: 26px;
 	color: var(--replay-accent-stats);
-	margin-bottom: 4px;
+	margin-bottom: 8px;
+	filter: drop-shadow(0 0 8px rgba(93, 173, 226, 0.5));
 }
 
 .replay-stat-value {
-	font-size: 20px;
-	font-weight: 700;
+	font-size: 26px;
+	font-weight: 800;
 	color: var(--replay-text);
+	font-variant-numeric: tabular-nums;
 }
 
 .replay-stat-label {
-	font-size: 9px;
+	margin-top: 2px;
+	font-size: 10px;
+	letter-spacing: 0.12em;
 	color: var(--replay-text-muted);
 	text-transform: uppercase;
 }

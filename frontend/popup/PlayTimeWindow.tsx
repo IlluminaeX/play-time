@@ -174,6 +174,8 @@ export class PlayTimePopup implements Mountable {
 		}
 
 		setPopupNavigator({ navigate, back });
+		// Handy for support and testing: PlayTime.open("/playtime/settings") in the console.
+		(window as unknown as { PlayTime?: unknown }).PlayTime = { open: openPlayTimeWindow };
 		routerHook.addGlobalComponent(
 			GLOBAL_COMPONENT,
 			() => <PopupHost deps={this.deps} />,

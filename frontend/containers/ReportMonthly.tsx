@@ -1,6 +1,5 @@
 import { PanelSection, PanelSectionRow } from "../shim/decky-ui";
 import { sortPlayedTime } from "../app/sortPlayTime";
-import { SortBy, getSelectedSortOptionByKey } from "../app/sortPlayTime";
 import { showGameOptionsContextMenu } from "../components/showOptionsMenu";
 import { showSortTitlesContextMenu } from "../components/showSortTitlesContextMenu";
 import { formatMonthInterval } from "../utils/formatters";
@@ -42,10 +41,6 @@ export const ReportMonthly = () => {
 	const { interval } = currentPage.current();
 	const { start, end } = interval;
 
-	const selectedSortOptionByKey =
-		getSelectedSortOptionByKey(currentSettings.selectedSortByOption) ||
-		"MOST_PLAYED";
-	const sortOptionName = SortBy[selectedSortOptionByKey].name;
 
 	const sortedData = useMemo(
 		() =>
@@ -158,7 +153,7 @@ export const ReportMonthly = () => {
 
 					<MonthView statistics={currentPage.current().data} />
 
-					<PanelSection title={`Sort ${sortOptionName}`}>
+					<PanelSection>
 						<GamesTimeBarView
 							data={sortedData}
 							showCovers={true}

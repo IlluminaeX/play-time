@@ -769,5 +769,9 @@ export function SettingsPage() {
 		),
 	});
 
-	return <SidebarNavigation pages={pages} />;
+	return (
+		<div className="pt-settings" style={{ height: "100%" }}>
+			<SidebarNavigation pages={pages} />
+		</div>
+	);
 }

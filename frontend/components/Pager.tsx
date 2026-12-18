@@ -1,7 +1,6 @@
-import { DialogButton, Focusable, Router, findClass, findSP } from "../shim/decky-ui";
+import { Focusable, Router, findClass, findSP } from "../shim/decky-ui";
 import { isNil } from "es-toolkit";
 import { useEffect } from "react";
-import { focus_panel_no_padding, pager_container } from "../styles";
 import { ControllerInputGamepadButton } from "../constants";
 
 async function focusOnCurrentActiveTab(): Promise<boolean> {
@@ -91,7 +90,7 @@ export const Pager: React.FC<{
 
 	return (
 		<Focusable
-			style={{ ...pager_container, ...focus_panel_no_padding }}
+			className="pt-pager"
 			flow-children="horizontal"
 		>
 			{prevKey && showGlyphs && (
@@ -108,33 +107,15 @@ export const Pager: React.FC<{
 				/>
 			)}
 
-			<DialogButton
-				style={{
-					minWidth: "0px",
-					padding: "10px 10px",
-					width: "35px",
-					margin: "0 2.8vw",
-				}}
-				disabled={!hasPrev}
-				onClick={onPrev}
-			>
-				&lt;
-			</DialogButton>
+			<button type="button" className="pt-pager__btn" disabled={!hasPrev} onClick={onPrev}>
+				‹
+			</button>
 
-			<div className="title">{currentText}</div>
+			<div className="pt-pager__title">{currentText}</div>
 
-			<DialogButton
-				style={{
-					minWidth: "0px",
-					padding: "10px 10px",
-					width: "35px",
-					margin: "0 2.8vw",
-				}}
-				disabled={!hasNext}
-				onClick={onNext}
-			>
-				&gt;
-			</DialogButton>
+			<button type="button" className="pt-pager__btn" disabled={!hasNext} onClick={onNext}>
+				›
+			</button>
 
 			{nextKey && showGlyphs && (
 				<img

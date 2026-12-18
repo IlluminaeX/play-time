@@ -30,9 +30,9 @@ export const StackedTimebar = memo<StackedTimebarProps>(
 						style={{
 							display: "flex",
 							flexDirection: "row",
-							height: "10px",
+							height: "8px",
 							width: barWidth,
-							borderRadius: "3px",
+							borderRadius: "999px",
 							overflow: "hidden",
 						}}
 					>

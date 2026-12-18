@@ -1,4 +1,3 @@
-import { Field, PanelSection, PanelSectionRow } from "../../shim/decky-ui";
 import { useLocator } from "../../locator";
 import { humanReadableTime } from "../../utils/formatters";
 import { format } from "date-fns";
@@ -59,30 +58,32 @@ export const YearlyAverageAndOverall: FC<{
 	const averages = useMemo(() => calculateAverages(statistics), [statistics]);
 
 	return (
-		<FocusableExt style={{ marginTop: "16px" }}>
-			<PanelSection title="Average and overall">
-				<PanelSectionRow>
-					<Field label="Per month average" bottomSeparator="none">
+		<FocusableExt>
+			<div className="pt-stats">
+				<div className="pt-stat">
+					<div className="pt-stat__label">Per month average</div>
+					<div className="pt-stat__value">
 						{humanReadableTime(
 							settings.displayTime.showTimeInHours,
 							averages.averagePerMonth,
 							true,
 							settings.displayTime.showSeconds,
 						)}
-					</Field>
-				</PanelSectionRow>
+					</div>
+				</div>
 
-				<PanelSectionRow>
-					<Field label="Per day average" bottomSeparator="none">
+				<div className="pt-stat">
+					<div className="pt-stat__label">Per day average</div>
+					<div className="pt-stat__value">
 						{humanReadableTime(
 							settings.displayTime.showTimeInHours,
 							averages.averagePerDay,
 							true,
 							settings.displayTime.showSeconds,
 						)}
-					</Field>
-				</PanelSectionRow>
-			</PanelSection>
+					</div>
+				</div>
+			</div>
 		</FocusableExt>
 	);
 };
