@@ -312,9 +312,24 @@ export class DesktopNavButton implements Mountable {
 	}
 
 	private windows(): Array<{ BrowserWindow?: Window }> {
+		return this.windowStore()?.SteamUIWindows ?? [];
+	}
+
+	/**
+	 * Only the main client window has the top bar. Steam's other windows never do, so looking there
+	 * would end with the floating fallback button sitting on top of them.
+	 */
+	private mainWindow(): { BrowserWindow?: Window } | undefined {
+		return this.windowStore()?.MainWindowInstance ?? this.windows()[0];
+	}
+
+	private windowStore() {
 		return (Router as unknown as {
-			WindowStore?: { SteamUIWindows?: Array<{ BrowserWindow?: Window }> };
-		}).WindowStore?.SteamUIWindows ?? [];
+			WindowStore?: {
+				MainWindowInstance?: { BrowserWindow?: Window };
+				SteamUIWindows?: Array<{ BrowserWindow?: Window }>;
+			};
+		}).WindowStore;
 	}
 
 	private ensureButtons() {
@@ -323,38 +338,38 @@ export class DesktopNavButton implements Mountable {
 			return;
 		}
 
-		for (const window of this.windows()) {
-			try {
-				const doc = window.BrowserWindow?.document;
+		try {
+			const doc = this.mainWindow()?.BrowserWindow?.document;
 
-				if (!doc?.body || doc.getElementById(BUTTON_ID)) {
-					if (doc) {
-						this.missingSince.delete(doc);
-						doc.getElementById(FALLBACK_ID)?.remove();
-					}
-
-					continue;
-				}
-
-				const parts = findNav(doc);
-
-				if (parts) {
-					parts.anchor.after(makeButton(parts));
-					this.missingSince.delete(doc);
-					doc.getElementById(FALLBACK_ID)?.remove();
-
-					if (this.lastStrategy !== parts.strategy) {
-						this.lastStrategy = parts.strategy;
-						logger.info(`Top bar button added (found the bar by ${parts.strategy})`);
-					}
-
-					continue;
-				}
-
-				this.handleMissingNav(doc);
-			} catch (error) {
-				logger.debug("Unable to add the PlayTime nav button", error);
+			if (!doc?.body) {
+				return;
 			}
+
+			if (doc.getElementById(BUTTON_ID)) {
+				this.missingSince.delete(doc);
+				doc.getElementById(FALLBACK_ID)?.remove();
+
+				return;
+			}
+
+			const parts = findNav(doc);
+
+			if (!parts) {
+				this.handleMissingNav(doc);
+
+				return;
+			}
+
+			parts.anchor.after(makeButton(parts));
+			this.missingSince.delete(doc);
+			doc.getElementById(FALLBACK_ID)?.remove();
+
+			if (this.lastStrategy !== parts.strategy) {
+				this.lastStrategy = parts.strategy;
+				logger.info(`Top bar button added (found the bar by ${parts.strategy})`);
+			}
+		} catch (error) {
+			logger.debug("Unable to add the PlayTime nav button", error);
 		}
 	}
 
